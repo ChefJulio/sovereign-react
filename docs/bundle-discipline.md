@@ -8,6 +8,8 @@ How to keep your main bundle small as your app grows to 100+ pages.
 
 **Every byte in the main bundle is paid by every user on every page load.** Lazy-loaded code is only paid by users who need it. The goal is to keep the main bundle as small as possible by being intentional about what loads eagerly.
 
+The good news: Vite does most of this for you. Every `React.lazy(() => import(...))` call automatically becomes a separate chunk -- no configuration, no webpack tuning. You get per-page code splitting for free just by using lazy imports in your route manifest. The discipline below is about making sure you don't accidentally pull heavy code *back into* the main bundle.
+
 ---
 
 ## What Belongs in the Main Bundle
@@ -35,8 +37,8 @@ These files are imported eagerly (directly or transitively by `main.jsx` and `Ap
 |------|--------------|----------------|
 | `registry.js` | Icons, descriptions, categories (~50-100KB+) | `lazy()` by Home, search |
 | Feature pages | Each page is independent | `lazy()` in routeManifest |
-| Overlays (modals, command palette) | Not visible on initial load | `lazy()` in App.jsx |
-| Navigation (sidebar, search) | Can render skeleton first | `lazy()` in App.jsx |
+| Overlays (modals, dialogs) | Not visible on initial load | `lazy()` in App.jsx |
+| Heavy navigation (search panel) | Can render skeleton first | `lazy()` in App.jsx |
 
 ---
 

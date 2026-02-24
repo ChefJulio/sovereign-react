@@ -4,12 +4,12 @@ import { Helmet } from 'react-helmet-async';
  * Standard wrapper for feature pages.
  * Provides consistent spacing, title, description, and meta tags.
  */
-export default function FeatureLayout({ title, description, children }) {
+export default function FeatureLayout({ title, description, appName = 'My App', children }) {
   return (
     <>
       {title && (
         <Helmet>
-          <title>{title} | Sovereign App</title>
+          <title>{title} | {appName}</title>
           {description && <meta name="description" content={description} />}
         </Helmet>
       )}

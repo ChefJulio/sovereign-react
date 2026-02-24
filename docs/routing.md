@@ -28,7 +28,7 @@ const routes = [
 
 At 20 features, this is fine. At 100+, you're importing dozens of icons and hundreds of lines of metadata into the main bundle -- data that isn't needed until the user visits the Home page or opens search.
 
-**Measured impact:** In a 167-feature app, this pattern put 126KB gzipped in the main bundle. After splitting: 89KB. That's 37KB of metadata and icon imports that users download on every page load but rarely need immediately.
+**Measured impact:** In a production app with 100+ features, this pattern reduced the main bundle from 126KB to 89KB gzipped. That's 37KB of metadata and icon imports that users download on every page load but rarely need immediately.
 
 ---
 
@@ -162,7 +162,7 @@ The two-tier split only works if nobody accidentally imports the heavy registry 
 }]
 ```
 
-If someone writes `import { features } from './registry'` in App.jsx, the build fails with a clear error message explaining what to do instead.
+If someone writes `import { features } from './registry'` in App.jsx, the linter catches it with a clear error message explaining what to do instead.
 
 See [Bundle Discipline](bundle-discipline.md) for the full ESLint configuration.
 

@@ -6,12 +6,19 @@ Keeping your app fast as it grows.
 
 ## Code Splitting (Most Important)
 
-Every feature page is lazy-loaded via `React.lazy()`. This means:
-- The Home page loads in ~50KB (framework + router + manifest)
-- Each feature adds ~10-20KB on demand
-- Users only download the features they use
+Vite handles code splitting automatically. Every `React.lazy(() => import(...))` in your route manifest becomes its own chunk -- no configuration needed. You add a feature, Vite creates a chunk. That's it.
 
-See [Bundle Discipline](bundle-discipline.md) for the full strategy.
+```javascript
+// This single line is all it takes. Vite splits the chunk automatically.
+{ id: 'my-feature', path: '/my-feature', component: lazy(() => import('../pages/features/MyFeaturePage')) },
+```
+
+The result:
+- The main bundle stays small (~50KB: framework + router + manifest) regardless of how many features you add
+- Each feature loads ~10-20KB on demand, only when the user navigates to it
+- At 200 features, the initial load is the same as at 2
+
+The [two-tier registry](routing.md) pattern takes this further by lazy-loading feature *metadata* (icons, descriptions, categories) separately from the routes themselves. See [Bundle Discipline](bundle-discipline.md) for the full strategy.
 
 ---
 

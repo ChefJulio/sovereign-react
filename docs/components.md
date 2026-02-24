@@ -231,9 +231,9 @@ Context-based notifications. Use the `useToast` hook:
 ```javascript
 import { useToast } from '../contexts/ToastContext';
 
-const { addToast } = useToast();
-addToast('File saved successfully', 'success');
-addToast('Something went wrong', 'error');
+const { showToast } = useToast();
+showToast('File saved successfully', 'success');
+showToast('Something went wrong', 'error');
 ```
 
 Variants: `'success'`, `'error'`, `'info'`, `'warning'`

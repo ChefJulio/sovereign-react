@@ -2,7 +2,7 @@
 
 **An opinionated architecture for large-scale client-side React SPAs.**
 
-Sovereign React is a set of structural decisions -- proven at 167+ pages -- for building React applications that stay fast, organized, and maintainable as they grow. It includes a working starter template with a full component library, hooks, and utilities.
+Sovereign React is a set of structural decisions -- proven at 167+ pages -- for building React applications that stay fast, organized, and maintainable as they grow. Not a framework, not a library to install. It's opinions backed by working code: a starter template with a full component library, hooks, utilities, and the architectural patterns that tie them together.
 
 ---
 
@@ -14,18 +14,11 @@ You're building a client-side React SPA with many independent feature pages -- a
 **Bulletproof React** is too general -- it doesn't address what happens when you have 100+ features.
 **Sovereign React** fills that gap.
 
-## This Is NOT
-
-- A framework. There's nothing to install. It's opinions backed by working code.
-- A component library. The included components are a starting point, not a published package.
-- For server-rendered apps. If you need SSR, use Next.js or Remix.
-- Prescriptive about your domain. The patterns work for any feature-per-page architecture.
-
 ---
 
 ## Core Principles
 
-1. **Client-side sovereign.** No backend for core functionality. Data stays on the user's device. Privacy by default.
+1. **Client-side only.** No backend for core functionality. Data stays on the user's device. Privacy by default.
 2. **Feature isolation.** Each page is self-contained: its own component, hook, and (optionally) core logic. No cross-feature imports.
 3. **Bundle discipline.** Heavy metadata stays out of the main bundle. ESLint enforces import boundaries mechanically -- not through code review.
 4. **Shared infrastructure, not shared state.** Reusable components, hooks, and utilities -- but no global state library. React hooks + localStorage are sufficient when features don't couple.
@@ -89,9 +82,21 @@ Delete the example pages and start building your own features.
 
 ---
 
-## The Two-Tier Registry (Key Innovation)
+## Why the Bundle Stays Small
 
-Most React apps put all their route and metadata in one place. At 20 pages, that's fine. At 100+, it bloats the main bundle with icons, descriptions, and SEO data that aren't needed on first load.
+Vite + `React.lazy()` gives you automatic per-page code splitting with zero configuration. You write this:
+
+```js
+{ id: 'my-feature', path: '/my-feature', component: lazy(() => import('../pages/features/MyFeaturePage')) },
+```
+
+And Vite automatically creates a separate chunk for that page. No webpack config. No manual optimization. The page's code is only downloaded when the user navigates there. Add 200 pages and the main bundle doesn't grow -- each page is its own chunk, loaded on demand.
+
+**That's the baseline.** It's free. The architecture just makes sure you don't accidentally opt out of it.
+
+## The Two-Tier Registry
+
+The baseline handles pages, but at 50+ features a new problem appears: **metadata bloat**. Icons, descriptions, categories, and tags for every feature get imported into the main bundle even though they're only needed on the Home page and in search.
 
 Sovereign React splits this into two files:
 
@@ -116,7 +121,7 @@ export const features = [
 ];
 ```
 
-**ESLint enforces this boundary.** If you accidentally import `registry.js` in an eagerly-loaded module, the build fails:
+**ESLint enforces this boundary.** If you accidentally import `registry.js` in an eagerly-loaded module, the linter catches it:
 
 ```
 error: Unexpected path "./registry" imported in restricted zone.
@@ -211,7 +216,7 @@ This architecture powers [Overtooled](https://overtooled.com), a collection of 1
 - Adding a new feature is a 3-file operation (page + hook + registry entries)
 - Zero backend, zero server costs, instant tool responses
 
-The patterns here aren't theoretical -- they've been load-tested at production scale.
+The patterns here aren't theoretical -- they've been battle-tested at production scale.
 
 ---
 

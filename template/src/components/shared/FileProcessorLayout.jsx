@@ -227,7 +227,7 @@ const FileProcessorLayout = ({
         </div>
       )}
 
-      {/* Tool-specific controls (children) */}
+      {/* Feature-specific controls (children) */}
       {inputFiles.length > 0 && children}
 
       {/* Progress bar */}

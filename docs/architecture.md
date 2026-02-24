@@ -25,9 +25,12 @@ This doesn't mean you can *never* have a backend. It means the architecture does
 
 **Why Vite:**
 - Blazingly fast dev server (native ESM, no bundling in dev)
-- Simple mental model (just JavaScript, no magic)
-- Optimized production builds (Rollup-based)
+- **Automatic code splitting** -- every `React.lazy(() => import(...))` becomes its own chunk with zero config. No webpack `splitChunks` tuning, no manual optimization. Add a feature, get a chunk.
+- Simple mental model (just JavaScript, no framework magic)
+- Optimized production builds (Rollup-based, tree-shaken)
 - Minimal configuration needed
+
+This is the foundation of the entire scaling story. You write one lazy import per feature, and Vite ensures that page's code is only downloaded when the user navigates to it. At 200 features, the main bundle is the same size as at 2.
 
 **Why NOT Next.js:**
 - SSR provides zero benefit for client-side features
