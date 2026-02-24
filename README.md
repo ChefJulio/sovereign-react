@@ -1,0 +1,229 @@
+# Sovereign React
+
+**An opinionated architecture for large-scale client-side React SPAs.**
+
+Sovereign React is a set of structural decisions -- proven at 167+ pages -- for building React applications that stay fast, organized, and maintainable as they grow. It includes a working starter template with a full component library, hooks, and utilities.
+
+---
+
+## Who This Is For
+
+You're building a client-side React SPA with many independent feature pages -- a dashboard, admin panel, utility collection, educational platform, or internal tool. You don't need a server. You want it to scale to 50, 100, or 200+ pages without the bundle exploding or the codebase becoming unmaintainable.
+
+**Next.js** is overkill -- you don't need SSR, API routes, or server components.
+**Bulletproof React** is too general -- it doesn't address what happens when you have 100+ features.
+**Sovereign React** fills that gap.
+
+## This Is NOT
+
+- A framework. There's nothing to install. It's opinions backed by working code.
+- A component library. The included components are a starting point, not a published package.
+- For server-rendered apps. If you need SSR, use Next.js or Remix.
+- Prescriptive about your domain. The patterns work for any feature-per-page architecture.
+
+---
+
+## Core Principles
+
+1. **Client-side sovereign.** No backend for core functionality. Data stays on the user's device. Privacy by default.
+2. **Feature isolation.** Each page is self-contained: its own component, hook, and (optionally) core logic. No cross-feature imports.
+3. **Bundle discipline.** Heavy metadata stays out of the main bundle. ESLint enforces import boundaries mechanically -- not through code review.
+4. **Shared infrastructure, not shared state.** Reusable components, hooks, and utilities -- but no global state library. React hooks + localStorage are sufficient when features don't couple.
+5. **Opinions over options.** One way to do things, documented with rationale. When there's a choice, we already made it.
+
+---
+
+## Quick Start
+
+```bash
+# Clone the repo
+git clone https://github.com/YOUR_USERNAME/sovereign-react.git
+cd sovereign-react/template
+
+# Install and run
+npm install
+npm run dev
+```
+
+The template is a working Vite + React app with:
+- 2 example feature pages demonstrating the patterns
+- 30 shared UI components (Button, Card, Toast, FileUpload, etc.)
+- 11 general-purpose hooks (useLocalStorage, useDebounce, useAsync, etc.)
+- 8 utility modules (clipboard, download, formatters, validators, etc.)
+- ESLint-enforced import boundaries
+- Dark mode, responsive layout, accessibility basics
+
+Delete the example pages and start building your own features.
+
+---
+
+## Architecture Guide
+
+### Foundation
+| Doc | What it covers |
+|-----|----------------|
+| [Architecture](docs/architecture.md) | Philosophy, stack decisions (Vite, Tailwind, React Router), and why not Next.js |
+| [Project Structure](docs/project-structure.md) | Folder conventions, file naming, what goes where |
+| [State Management](docs/state-management.md) | localStorage strategy, React Context, why no Redux/Zustand |
+
+### The Scale Story (What Makes This Different)
+| Doc | What it covers |
+|-----|----------------|
+| [Routing & Registry](docs/routing.md) | Two-tier registry pattern, auto-generated routes, lazy metadata |
+| [Bundle Discipline](docs/bundle-discipline.md) | ESLint import boundaries, eager vs lazy, the 89KB optimization |
+
+### Building
+| Doc | What it covers |
+|-----|----------------|
+| [Adding a Feature](docs/adding-a-feature.md) | Step-by-step checklist for creating a new page |
+| [Components](docs/components.md) | Shared component library API reference (30 components) |
+| [Hooks](docs/hooks.md) | Hook library API reference (11 hooks) |
+
+### Quality
+| Doc | What it covers |
+|-----|----------------|
+| [Security](docs/security.md) | CSP headers, DOMPurify, Web Crypto, input validation |
+| [Testing](docs/testing.md) | Vitest + React Testing Library patterns |
+| [Performance](docs/performance.md) | Debouncing, memoization, Web Workers, code splitting |
+| [Mobile](docs/mobile.md) | 320px minimum, touch targets, responsive patterns |
+
+---
+
+## The Two-Tier Registry (Key Innovation)
+
+Most React apps put all their route and metadata in one place. At 20 pages, that's fine. At 100+, it bloats the main bundle with icons, descriptions, and SEO data that aren't needed on first load.
+
+Sovereign React splits this into two files:
+
+**`routeManifest.js`** -- In the main bundle. Lightweight. Just routing data.
+```js
+// ~5KB -- only what the router needs
+export const routeManifest = [
+  { id: 'counter', path: '/counter', component: lazy(() => import('../pages/features/CounterPage')) },
+  { id: 'file-processor', path: '/file-processor', component: lazy(() => import('../pages/features/FileProcessorPage')) },
+  // scales to 200+ entries with minimal bundle impact
+];
+```
+
+**`registry.js`** -- Lazy-loaded. Full metadata. Icons, descriptions, categories, tags.
+```js
+// ~100KB+ -- loaded on demand by Home page, search, overlays
+import { Calculator, FileText, Clock } from 'lucide-react';
+
+export const features = [
+  { id: 'counter', name: 'Counter', icon: Calculator, category: 'examples', description: '...' },
+  // rich metadata for discovery, search, and display
+];
+```
+
+**ESLint enforces this boundary.** If you accidentally import `registry.js` in an eagerly-loaded module, the build fails:
+
+```
+error: Unexpected path "./registry" imported in restricted zone.
+       registry.js must not be imported in App.jsx (bloats main bundle).
+       Use routeManifest.js for routing data.
+```
+
+This pattern reduced a production app's main bundle from 126KB to 89KB gzipped.
+
+Read more: [Routing & Registry](docs/routing.md) | [Bundle Discipline](docs/bundle-discipline.md)
+
+---
+
+## Feature Structure
+
+Every feature follows the same pattern:
+
+```
+src/pages/features/MyFeaturePage.jsx    # Page component (layout + UI)
+src/hooks/useMyFeature.js               # Logic, state, handlers
+src/components/features/MyFeature/      # Feature-specific subcomponents (if needed)
+```
+
+**Page** renders UI using shared components. **Hook** manages all logic and state. This separation means:
+- Logic is testable without rendering UI
+- UI is swappable without touching logic
+- Features never import from each other (ESLint-enforced)
+
+Shared logic goes to `src/hooks/`, `src/utils/`, or `src/components/shared/` -- never into another feature's folder.
+
+---
+
+## Shared Component Library
+
+The template includes 30 production-ready components:
+
+**Form Controls:** Button, Input, Textarea, Select, Toggle, Slider, RadioGroup
+**Display:** Card, Alert, EmptyState, LoadingSpinner, KeyValueList, ResultDisplay
+**Actions:** CopyButton, DownloadButton, FileUpload
+**Navigation:** TabGroup, ModeToggle, PresetButtons
+**Overlays:** ConfirmDialog, InfoDialog, Toast (context-based)
+**Layout:** SplitPane, FeatureLayout, ToolSection, HistoryPanel
+**Batch Processing:** BatchInput, BatchPreviewGrid, FileProcessorLayout
+
+All components use Tailwind CSS with dark mode support. See [Components Reference](docs/components.md) for full API documentation.
+
+---
+
+## Hook Library
+
+11 general-purpose hooks included:
+
+| Hook | Purpose |
+|------|---------|
+| `useLocalStorage` | Persistent state with cross-instance sync via custom events |
+| `useDebounce` | Debounce any value with configurable delay |
+| `useClipboard` | Copy to clipboard with fallback and status tracking |
+| `useAsync` | Async operations with loading/error state and stale-result prevention |
+| `useFileUpload` | File reading with type/size validation |
+| `useKeyboardShortcut` | Keyboard shortcuts with modifier support |
+| `useInterval` | setInterval with React lifecycle management |
+| `useUndo` | Undo/redo state history |
+| `useMediaQuery` | Responsive breakpoint detection |
+| `useFullscreen` | CSS-based fullscreen overlay |
+| `useObjectURL` | Blob URL management with automatic cleanup |
+
+See [Hooks Reference](docs/hooks.md) for full API documentation.
+
+---
+
+## Stack
+
+| Layer | Choice | Why |
+|-------|--------|-----|
+| Build | Vite | Fast dev server, optimized production builds, minimal config |
+| UI | React 18 | Component model, hooks, lazy loading |
+| Styling | Tailwind CSS | Utility-first, dark mode, responsive, zero CSS file management |
+| Routing | React Router v6 | Standard SPA routing, lazy-loaded routes |
+| State | React hooks + localStorage | No global state needed when features are isolated |
+| Testing | Vitest + React Testing Library | Fast, React-native, behavior-focused |
+| Linting | ESLint + eslint-plugin-import-x | Import boundary enforcement |
+
+---
+
+## Proven at Scale
+
+This architecture powers [Overtooled](https://overtooled.com), a collection of 167+ client-side web utilities. At that scale:
+
+- Main bundle: 89KB gzipped (with 167 lazy-loaded routes)
+- Each feature adds ~10-20KB on demand
+- No cross-feature coupling
+- Adding a new feature is a 3-file operation (page + hook + registry entries)
+- Zero backend, zero server costs, instant tool responses
+
+The patterns here aren't theoretical -- they've been load-tested at production scale.
+
+---
+
+## Contributing
+
+This is an opinionated guide, not a community-driven framework. That said:
+- Bug reports and corrections are welcome
+- If you've used these patterns at scale, share your experience in Discussions
+- PRs for new docs or improved explanations are appreciated
+
+---
+
+## License
+
+MIT
