@@ -2,7 +2,7 @@
 
 **An opinionated architecture for large-scale client-side React SPAs.**
 
-Sovereign React is a set of structural decisions -- proven at 167+ pages -- for building React applications that stay fast, organized, and maintainable as they grow. Not a framework, not a library to install. It's opinions backed by working code: a starter template with a full component library, hooks, utilities, and the architectural patterns that tie them together.
+Sovereign React is a set of structural decisions -- proven at scale -- for building React applications that stay fast, organized, and maintainable as they grow. Not a framework, not a library to install. It's opinions backed by working code: a starter template with a full component library, hooks, utilities, and the architectural patterns that tie them together.
 
 ---
 
@@ -10,9 +10,7 @@ Sovereign React is a set of structural decisions -- proven at 167+ pages -- for 
 
 You're building a client-side React SPA with many independent feature pages -- a dashboard, admin panel, utility collection, educational platform, or internal tool. You don't need a server. You want it to scale to 50, 100, or 200+ pages without the bundle exploding or the codebase becoming unmaintainable.
 
-**Next.js** is overkill -- you don't need SSR, API routes, or server components.
-**Bulletproof React** is too general -- it doesn't address what happens when you have 100+ features.
-**Sovereign React** fills that gap.
+Most React architecture guides stop at "organize your folders well." They don't address what happens when you have 100+ features: bundle size creeping up, metadata bloating the main chunk, features coupling to each other, new pages requiring changes in five places. Sovereign React solves for that.
 
 ---
 
