@@ -2,6 +2,8 @@
 
 API documentation for all general-purpose hooks included in the template.
 
+> **At scale:** The template ships 11 hooks. In production ([Overtooled](https://overtooled.com), 178+ features), this grew to 18 general-purpose hooks plus 4 chain-specific hooks. See [Scaling Patterns](scaling-patterns.md) for details.
+
 ---
 
 ## useLocalStorage
@@ -217,3 +219,32 @@ const [url, setBlob] = useObjectURL();
 | `setBlob` | `(blob: Blob\|null) => void` | Set a new blob (revokes the old URL) |
 
 Automatically revokes object URLs on unmount to prevent memory leaks.
+
+---
+
+## Hooks That Emerged at Scale
+
+These hooks were extracted as patterns repeated across 30+ features:
+
+### General-Purpose
+
+| Hook | Purpose |
+|------|---------|
+| `useToolSettings` | Per-feature settings with auto-namespaced localStorage and partial update |
+| `useToolHistory` | Per-feature history with auto-timestamping, capping (default 50), and per-item removal |
+| `useFavorites` | User-favorited features persisted to localStorage |
+| `useRecentTools` | Recently-visited feature tracking for quick access |
+| `useStopwatch` | Stopwatch state machine with lap tracking, fastest/slowest detection, text/CSV export |
+| `useTimer` | Countdown timer state machine with presets, progress percentage, and notification support |
+| `useVersionCheck` | Compares deployed version against cached version for update detection |
+
+### Chain System
+
+| Hook | Purpose |
+|------|---------|
+| `useChainExecution` | Step-by-step chain state machine: select tool, run, re-run with new params, truncate |
+| `useMultiChainTabs` | Tab lifecycle for the chain drawer (add, remove, rename, max 5 tabs) |
+| `useUsageGraph` | Logs chain transitions to localStorage, computes recency-weighted suggestion scores |
+| `useSavedPipelines` | Named pipeline persistence (save, delete, rename, replay) |
+
+See [Chaining & Pipelines](chaining.md) for the full chain system architecture.

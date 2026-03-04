@@ -38,8 +38,8 @@ npm run dev
 
 The template is a working Vite + React app with:
 - 2 example feature pages demonstrating the patterns
-- 30 shared UI components (Button, Card, Toast, FileUpload, etc.)
-- 11 general-purpose hooks (useLocalStorage, useDebounce, useAsync, etc.)
+- 30 shared UI components (54 at production scale)
+- 11 general-purpose hooks (18 at production scale)
 - 8 utility modules (clipboard, download, formatters, validators, etc.)
 - ESLint-enforced import boundaries
 - Dark mode, responsive layout, accessibility basics
@@ -67,8 +67,8 @@ Delete the example pages and start building your own features.
 | Doc | What it covers |
 |-----|----------------|
 | [Adding a Feature](docs/adding-a-feature.md) | Step-by-step checklist for creating a new page |
-| [Components](docs/components.md) | Shared component library API reference (30 components) |
-| [Hooks](docs/hooks.md) | Hook library API reference (11 hooks) |
+| [Components](docs/components.md) | Shared component library API reference (30 template, 54 at scale) |
+| [Hooks](docs/hooks.md) | Hook library API reference (11 template, 18 at scale) |
 
 ### Quality
 | Doc | What it covers |
@@ -77,6 +77,12 @@ Delete the example pages and start building your own features.
 | [Testing](docs/testing.md) | Vitest + React Testing Library patterns |
 | [Performance](docs/performance.md) | Debouncing, memoization, Web Workers, code splitting |
 | [Mobile](docs/mobile.md) | 320px minimum, touch targets, responsive patterns |
+
+### Advanced (Patterns at 100+ Features)
+| Doc | What it covers |
+|-----|----------------|
+| [Chaining & Pipelines](docs/chaining.md) | Feature-to-feature data flow, type system, pipeline execution |
+| [Scaling Patterns](docs/scaling-patterns.md) | useToolSettings, useToolHistory, SEO data layer, GameShell |
 
 ---
 
@@ -152,6 +158,18 @@ Shared logic goes to `src/hooks/`, `src/utils/`, or `src/components/shared/` -- 
 
 ---
 
+## Chaining & Pipelines
+
+When features produce output that other features can consume, you can build a pipeline system on top of the architecture. This is an advanced pattern that emerged at 100+ features.
+
+The key insight: separate **processing logic** from **UI logic**. Each chainable feature registers a pure `process(input, params)` function in a core registry, independent of React. A shared type system (MIME-like types: `text/plain`, `image/png`, `text/json`, etc.) lets the app automatically discover which features can follow which -- and suggest the next step.
+
+The chain UI is built from composable components (`ChainableOutput`, `ChainButton`, `ChainPopover`) that auto-resolve feature identity from React Context. Adding chaining to a feature page is a one-line change: replace `<CopyButton>` with `<ChainableOutput>`.
+
+Read more: [Chaining & Pipelines](docs/chaining.md)
+
+---
+
 ## Shared Component Library
 
 The template includes 30 production-ready components:
@@ -165,6 +183,8 @@ The template includes 30 production-ready components:
 **Batch Processing:** BatchInput, BatchPreviewGrid, FileProcessorLayout
 
 All components use Tailwind CSS with dark mode support. See [Components Reference](docs/components.md) for full API documentation.
+
+In production (Overtooled, 178+ features), the library grew to 54 components. Key additions: chain system UI (ChainableOutput, ChainButton, ChainPopover, ChainStepCard, ChainParamForm, ChainSuggestionList), game support (GameShell), data display (StatCard, Table, CodeBlock), and navigation (CommandPalette, SearchDropdown, RelatedTools).
 
 ---
 
@@ -188,6 +208,8 @@ All components use Tailwind CSS with dark mode support. See [Components Referenc
 
 See [Hooks Reference](docs/hooks.md) for full API documentation.
 
+In production, 7 more general-purpose hooks emerged: `useToolSettings` (per-feature settings), `useToolHistory` (per-feature history), `useFavorites`, `useRecentTools`, `useStopwatch`, `useTimer`, and `useVersionCheck`. The chain system added 4 specialized hooks: `useChainExecution`, `useMultiChainTabs`, `useUsageGraph`, and `useSavedPipelines`. See [Scaling Patterns](docs/scaling-patterns.md).
+
 ---
 
 ## Stack
@@ -206,12 +228,14 @@ See [Hooks Reference](docs/hooks.md) for full API documentation.
 
 ## Proven at Scale
 
-This architecture powers [Overtooled](https://overtooled.com), a collection of 167+ client-side web utilities. At that scale:
+This architecture powers [Overtooled](https://overtooled.com), a collection of 178+ client-side web utilities. At that scale:
 
-- Main bundle: 89KB gzipped (with 167 lazy-loaded routes)
+- Main bundle: 89KB gzipped (with 178 lazy-loaded routes)
 - Each feature adds ~10-20KB on demand
 - No cross-feature coupling
 - Adding a new feature is a 3-file operation (page + hook + registry entries)
+- Feature-to-feature chaining via a type-safe pipeline system
+- 54 shared components, 18 general-purpose hooks, 6 React Contexts
 - Zero backend, zero server costs, instant tool responses
 
 The patterns here aren't theoretical -- they've been battle-tested at production scale.

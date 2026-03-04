@@ -187,7 +187,7 @@ export default function CounterPage() {
 
 Before building custom UI, check `src/components/shared/`. If a pattern exists, use it. If you build something used in 3+ features, extract it to shared.
 
-The template includes 30 production-ready components. See [Components Reference](components.md).
+The template includes 30 production-ready components (54 at production scale). See [Components Reference](components.md).
 
 ---
 

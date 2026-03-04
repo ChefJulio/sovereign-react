@@ -15,6 +15,7 @@ src/
 ├── contexts/                   # React Context providers
 │   ├── ThemeContext.jsx         # Light/dark mode
 │   └── ToastContext.jsx         # Toast notifications
+│   # At scale: +ToolContext, SearchContext, SidebarContext, ScrollContainerContext
 │
 ├── components/
 │   ├── shared/                 # Reusable UI components (30+)
@@ -38,9 +39,22 @@ src/
 │   ├── validators.js
 │   └── ...
 │
+├── core/                       # Pure processing functions (no React/DOM) -- at scale
+│   ├── registry.js             # Core function registration (separate from UI registry)
+│   ├── types.js                # MIME-like type system constants and helpers
+│   ├── typeGraph.js            # Type compatibility engine and suggestion ranking
+│   ├── normalizeInput.js       # Input normalization (Blob -> canonical pipeline types)
+│   └── tools/                  # One file per chainable feature core
+│       ├── case-converter.js
+│       └── ...
+│
+├── batch/                      # Pipeline execution engine (Worker-capable) -- at scale
+│   └── executePipeline.js      # Sequential pipeline runner
+│
 ├── data/
 │   ├── routeManifest.js        # Lightweight routing data (in main bundle)
-│   └── registry.js             # Full metadata (lazy-loaded)
+│   ├── registry.js             # Full metadata (lazy-loaded)
+│   └── seoData.js              # Per-feature SEO titles, descriptions, FAQs -- at scale
 │
 ├── pages/
 │   ├── Home.jsx                # Landing page with feature grid

@@ -143,3 +143,36 @@ Before considering your feature complete:
 - Use `Card` for content sections
 - Use `KeyValueList` for key-value pairs
 - Use `TabGroup` for multiple views of the same data
+
+---
+
+## Making Your Feature Chainable (Optional)
+
+If your feature produces output that other features could consume, you can make it chainable:
+
+1. **Create a core file** at `src/core/tools/{feature-id}.js`
+2. **Define the processing function:**
+   ```js
+   import { registerCore } from '../registry.js';
+   import { TYPES, ok } from '../types.js';
+
+   function process(input, params = {}) {
+     const result = /* your transformation */;
+     return ok(result, TYPES.TEXT);
+   }
+
+   registerCore({
+     id: 'my-feature',
+     name: 'My Feature',
+     process,
+     acceptsTypes: [TYPES.TEXT],
+     outputType: TYPES.TEXT,
+   });
+   ```
+3. **Use `ChainableOutput` in your page** instead of `CopyButton`:
+   ```jsx
+   <ChainableOutput text={result} />
+   ```
+4. **Done.** The type graph auto-discovers the new core. Suggestions, compatibility, and pipeline validation update automatically.
+
+Read more: [Chaining & Pipelines](chaining.md)

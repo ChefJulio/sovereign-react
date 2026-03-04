@@ -2,6 +2,8 @@
 
 API documentation for all shared components included in the template.
 
+> **At scale:** The template ships 30 components. In production ([Overtooled](https://overtooled.com), 178+ features), this grew to 54. Key additions include chain system UI (ChainableOutput, ChainButton, ChainPopover, ChainStepCard, ChainParamForm, ChainSuggestionList), game support (GameShell), data display (StatCard, Table, CodeBlock), navigation (CommandPalette, SearchDropdown, RelatedTools), and file handling (FilePreview, GlobalDropZone).
+
 ---
 
 ## Form Controls

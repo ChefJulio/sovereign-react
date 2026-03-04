@@ -66,11 +66,35 @@ export function ThemeProvider({ children }) {
 export const useTheme = () => useContext(ThemeContext);
 ```
 
-**In the template, only 2 contexts exist:**
+**The template ships 2 contexts:**
 - `ThemeContext` -- light/dark mode
 - `ToastContext` -- notification toasts
 
-If you find yourself adding more than 3-4 contexts, reconsider whether you actually need shared state or if features can manage their own state independently.
+At small scale (under ~30 features), 2-3 contexts is typical. If you find yourself reaching for more, ask: does this state genuinely need to cross React tree branches with no common parent below App?
+
+### Contexts at Production Scale
+
+At 178 features, [Overtooled](https://overtooled.com) uses 6 contexts. Each one passed the same test: the state was needed by components in separate branches of the React tree with no reasonable prop-drilling path.
+
+| Context | What it provides | Why a context |
+|---------|-----------------|---------------|
+| `ThemeContext` | Light/dark mode | Template default. Read by every component with themed styles. |
+| `ToastContext` | `showToast()` function | Template default. Any component at any depth can trigger a toast without prop-drilling. |
+| `ToolContext` | Current feature `id` | The chain system needs `ChainButton` to know which feature it belongs to. Set by the page layout wrapper, read by chain components deep in the tree. See [Chaining & Pipelines](chaining.md). |
+| `SearchContext` | Search query string | The search input lives in the Navbar (layout). The feature grid lives on the Home page (separate branch). Context bridges them. |
+| `SidebarContext` | Collapse state + mobile drawer state | The sidebar toggle button (Navbar) and the sidebar itself are siblings, not parent/child. Context lets them communicate without callbacks through intermediate layout components. |
+| `ScrollContainerContext` | Imperative scroll control | The app uses a custom scroll container (not `window`) for its sidebar layout. Components like "back to top" buttons need the correct scroll target. |
+
+### The Decision Tree
+
+Before adding a context, run this checklist:
+
+1. **Is this state used in multiple branches of the tree?** If it only flows from parent to child, use props.
+2. **Do the consumers share a common parent below App?** If yes, lift state to that parent instead.
+3. **Is this a single value or a complex object?** Single values (a string, a boolean, a ref) are fine as context. Complex state with many update patterns may be better as a custom hook with localStorage sync.
+4. **Will this context change frequently?** High-frequency updates (mouse position, scroll offset) cause re-renders in all consumers. Use a ref-based approach or split into separate contexts for stable vs. volatile values.
+
+The "3-4 max" guidance is a good default for templates and small apps. At 100+ features, 5-7 contexts is normal -- as long as each one is justified by the tree structure, not by convenience.
 
 ### 4. Transient State (useState)
 
